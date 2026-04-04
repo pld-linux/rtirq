@@ -1,7 +1,7 @@
 Summary:	Realtime IRQ thread system tunning
 Name:		rtirq
 Version:	20150216
-Release:	1
+Release:	2
 License:	GPL v2
 Group:		Applications
 Source0:	http://www.rncbc.org/jack/%{name}-%{version}.tar.gz
@@ -12,6 +12,7 @@ BuildRequires:	rpmbuild(macros) >= 1.647
 Requires:	rc-scripts
 Requires(post,preun,postun):	systemd-units >= 38
 Requires:	systemd-units >= 0.38
+BuildArch:	noarch
 BuildRoot:	%{tmpdir}/%{name}-%{version}-root-%(id -u -n)
 
 %description
