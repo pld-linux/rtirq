@@ -1,17 +1,17 @@
 Summary:	Realtime IRQ thread system tunning
 Name:		rtirq
-Version:	20150216
-Release:	2
+Version:	20240905
+Release:	1
 License:	GPL v2
 Group:		Applications
-Source0:	http://www.rncbc.org/jack/%{name}-%{version}.tar.gz
-# Source0-md5:	59e8b012c16b1e879ce8648f537400c5
+Source0:	https://www.rncbc.org/archive/%{name}-%{version}.tar.gz
+# Source0-md5:	b04173e32987f10ffb7f35fcbe719bd3
 URL:		http://alsa.opensrc.org/Rtirq
-Requires(post,preun):	/sbin/chkconfig
 BuildRequires:	rpmbuild(macros) >= 1.647
-Requires:	rc-scripts
 Requires(post,preun,postun):	systemd-units >= 38
 Requires:	systemd-units >= 0.38
+Requires:	procps
+Requires:	util-linux
 BuildArch:	noarch
 BuildRoot:	%{tmpdir}/%{name}-%{version}-root-%(id -u -n)
 
@@ -28,32 +28,29 @@ realtime-preempt enabled kernel configuration.
 %install
 rm -rf $RPM_BUILD_ROOT
 
-install -d $RPM_BUILD_ROOT{/etc/rc.d/init.d,/etc/sysconfig,%{systemdunitdir}}
+install -d $RPM_BUILD_ROOT{%{_sbindir},%{_sysconfdir},%{systemdunitdir}}
 
-cp -p rtirq.sh $RPM_BUILD_ROOT/etc/rc.d/init.d/rtirq
-cp -p rtirq.conf $RPM_BUILD_ROOT/etc/sysconfig/rtirq
+install -p rtirq.sh $RPM_BUILD_ROOT%{_sbindir}/rtirq
+cp -p rtirq.conf $RPM_BUILD_ROOT%{_sysconfdir}/rtirq.conf
 cp -p rtirq.service $RPM_BUILD_ROOT%{systemdunitdir}/rtirq.service
+cp -p rtirq-resume.service $RPM_BUILD_ROOT%{systemdunitdir}/rtirq-resume.service
 
 %clean
 rm -rf $RPM_BUILD_ROOT
 
 %post
-/sbin/chkconfig --add %{name}
-%service %{name} restart
-%systemd_post %{name}.service
+%systemd_post rtirq.service rtirq-resume.service
 
 %preun
-if [ "$1" = "0" ]; then
-	%service -q %{name} stop
-	/sbin/chkconfig --del %{name}
-fi
-%systemd_preun %{name}.service
+%systemd_preun rtirq.service rtirq-resume.service
 
 %postun
 %systemd_reload
 
 %files
 %defattr(644,root,root,755)
-%attr(754,root,root) /etc/rc.d/init.d/%{name}
-%config(noreplace) %verify(not md5 mtime size) /etc/sysconfig/%{name}
-%{systemdunitdir}/%{name}.service
+%doc README.md
+%attr(755,root,root) %{_sbindir}/rtirq
+%config(noreplace) %verify(not md5 mtime size) %{_sysconfdir}/rtirq.conf
+%{systemdunitdir}/rtirq.service
+%{systemdunitdir}/rtirq-resume.service
